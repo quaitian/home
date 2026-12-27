@@ -26,7 +26,7 @@ button.on{background:var(--ink);color:var(--bg)}
 #now{margin:10px 0 0;color:var(--soft);min-height:1.6em}
 #now b{color:var(--hit);font-weight:600}
 .rank{margin:18px 0;display:grid;gap:10px}
-.rank div{display:grid;grid-template-columns:5em 1fr 3em;gap:12px;align-items:center}
+.rank div{display:grid;grid-template-columns:6.5em 1fr 3em;gap:12px;align-items:center}
 .rank i{display:block;height:10px;border-radius:5px;background:var(--deep);overflow:hidden}
 .rank i::before{content:"";display:block;height:100%;width:var(--w);background:var(--soft);border-radius:5px}
 .rank div:first-child i::before{background:var(--hit)}
@@ -65,7 +65,8 @@ label.t{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
 {
 const M = window.Maqam, $ = i => document.getElementById(i), au = $('au');
 const NOTES = ['دو','دو نصف دييز','دو دييز','ري نصف بيمول','ري','ري نصف دييز','مي بيمول','مي نصف بيمول','مي','مي نصف دييز','فا','فا نصف دييز','فا دييز','صول نصف بيمول','صول','صول نصف دييز','لا بيمول','لا نصف بيمول','لا','لا نصف دييز','سي بيمول','سي نصف بيمول','سي','سي نصف دييز'];
-const TONES = ['#8f2a4d','#a8483f','#7a3568','#94305f','#6b2f4a','#a33a52','#5f3a66','#83443a','#9c5046','#743050'];
+// لون لكل عائلة
+const TONES = { 'راست': '#8f2a4d', 'بياتي': '#a8483f', 'سيكاه': '#7a3568', 'صبا': '#6b2f4a', 'حجاز': '#a33a52', 'نهاوند': '#5f3a66', 'نكريز': '#83443a', 'عجم': '#9c5046', 'كرد': '#743050' };
 const mod = (a, n) => ((a % n) + n) % n, note = c => NOTES[mod(Math.round(c / 50), 24)];
 const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const ICON = { play: '<svg width="22" height="22"><path d="M5 2l15 9-15 9z" fill="currentColor"/></svg>', stop: '<svg width="22" height="22"><path d="M4 3h5v16H4zM13 3h5v16h-5z" fill="currentColor"/></svg>' };
@@ -100,7 +101,7 @@ function show() {
   if (!r) { $('name').textContent = '…'; $('sub').textContent = live ? 'أستمع، أحتاج بضع ثوانٍ من اللحن' : 'لم أجد لحنًا واضحًا'; $('rank').innerHTML = $('now').innerHTML = ''; return; }
   const m = M.MAQAMAT[r.best.m], top = r.ranked.slice(0, 3);
   $('name').textContent = m.name;
-  $('sub').textContent = `الركوز على ${note(r.best.t)}، ${r.best.p > .75 ? 'ترجيح قوي' : r.best.p > .45 ? 'ترجيح متوسط' : 'ترجيح ضعيف'}. ${m.feel}`;
+  $('sub').textContent = `الركوز على ${note(r.best.t)}، ${r.best.p > .6 ? 'ترجيح قوي' : r.fam > .6 ? `العائلة مرجّحة (${m.jins}) والفرع أقل يقينًا` : r.best.p > .35 ? 'ترجيح متوسط' : 'ترجيح ضعيف'}. ${m.jins === m.name || (r.best.p <= .6 && r.fam > .6) ? '' : `من عائلة ال${m.jins}. `}${m.feel}`;
   $('rank').innerHTML = top.map(a => `<div><span>${M.MAQAMAT[a.m].name}</span><i style="--w:${(a.p * 100).toFixed()}%"></i><span>${(a.p * 100).toFixed()}٪</span></div>`).join('');
 }
 let lastNow = 0;
@@ -113,7 +114,7 @@ function nowLine() {
 }
 function strip() {
   const n = frames.length || 1;
-  $('segs').innerHTML = segs.map(s => { const w = (s.b - s.a) / n * 100; return `<span style="left:${s.a / n * 100}%;width:${w}%;background:${s.m < 0 ? 'transparent' : TONES[s.m]}">${s.m >= 0 && w > 9 ? M.MAQAMAT[s.m].name : ''}</span>`; }).join('');
+  $('segs').innerHTML = segs.map(s => { const w = (s.b - s.a) / n * 100; return `<span style="left:${s.a / n * 100}%;width:${w}%;background:${s.m < 0 ? 'transparent' : TONES[M.MAQAMAT[s.m].jins]}">${s.m >= 0 && w > 9 ? M.MAQAMAT[s.m].name : ''}</span>`; }).join('');
 }
 function judge() { whole = M.classify(frames, { whole: !live, tonic }); }
 function head() {
