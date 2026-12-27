@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>كاشف المقام</title>
+<meta name="claude:search" content="Arabic mini app that detects the maqam (melodic mode) of music. A person opens an audio file, plays it and watches the detected maqam, its tonic and any modulations update with playback; a microphone can be used too. Deep pomegranate screen with a large oud-rosette pitch wheel. Also: maqam finder, scale or key detector for Arabic music.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#5a0f2c">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rakkas&family=Readex+Pro:wght@400;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#5a0f2c;--deep:#430920;--ink:#ffe9e2;--soft:#eeb9b0;--hit:#3fd6c6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.6 "Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+main{max-width:1080px;margin:auto;padding:18px 16px 32px;display:grid;gap:14px 40px;grid-template-columns:minmax(0,1fr)}
+header{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:17px;font-weight:600;margin:0;margin-inline-end:auto}
+button,select,.file{font:inherit;color:var(--ink);background:var(--deep);border:0;border-radius:12px;min-height:44px;padding:8px 16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.file{background:var(--hit);color:#062b27;font-weight:600}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+button.on{background:var(--ink);color:var(--bg)}
+:focus-visible,.file:focus-within{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+#rose{width:100%;max-width:520px;margin:auto;display:block;direction:ltr}
+#rose text{font-family:"Readex Pro",Tahoma,sans-serif;text-anchor:middle;dominant-baseline:middle}
+#name{font:400 clamp(60px,15vw,104px)/1.05 Rakkas,"Readex Pro",serif;margin:0}
+#sub{margin:4px 0 0;font-size:18px}
+#now{margin:10px 0 0;color:var(--soft);min-height:1.6em}
+#now b{color:var(--hit);font-weight:600}
+.rank{margin:18px 0;display:grid;gap:10px}
+.rank div{display:grid;grid-template-columns:5em 1fr 3em;gap:12px;align-items:center}
+.rank i{display:block;height:10px;border-radius:5px;background:var(--deep);overflow:hidden}
+.rank i::before{content:"";display:block;height:100%;width:var(--w);background:var(--soft);border-radius:5px}
+.rank div:first-child i::before{background:var(--hit)}
+label.t{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+#dock{background:var(--deep);border-radius:18px;padding:14px 16px;display:grid;gap:10px}
+#row{display:flex;gap:12px;align-items:center}
+#play{background:var(--ink);color:var(--bg);width:56px;height:56px;border-radius:50%;padding:0;flex:none}
+#title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#time{color:var(--soft);font-size:14px;direction:ltr;margin-inline-start:auto;flex:none;font-variant-numeric:tabular-nums}
+#line{position:relative;height:44px;direction:ltr;border-radius:8px;overflow:hidden;background:var(--bg)}
+#line span{position:absolute;top:0;bottom:0;font-size:13px;display:grid;place-items:center;overflow:hidden;white-space:nowrap;border-inline-start:2px solid var(--deep);direction:rtl}
+#head{position:absolute;top:0;bottom:0;width:3px;background:var(--hit);pointer-events:none}
+#seek{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+#line:focus-within{outline:3px solid var(--ink)}
+#msg{margin:0;color:var(--soft);font-size:14px}
+.drop{box-shadow:inset 0 0 0 4px var(--hit)}
+@media(min-width:680px){main{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}header,#dock{grid-column:1/-1}}
+</style></head><body>
+<main>
+<header><h1>كاشف المقام</h1>
+<label class="file">افتح ملفًا صوتيًا<input id="file" type="file" accept="audio/*,video/*"></label>
+<button id="sys" hidden>صوت الجهاز</button>
+<button id="mic">المايكروفون</button>
+<select id="demo" aria-label="أمثلة مولَّدة"></select></header>
+<svg id="rose" viewBox="0 0 520 520" role="img" aria-label="توزيع النغمات حول درجة الركوز"></svg>
+<section><p id="name" aria-live="polite">…</p><p id="sub"></p><p id="now"></p>
+<div class="rank" id="rank"></div>
+<label class="t">درجة الركوز <select id="tonic"></select></label></section>
+<div id="dock"><div id="row"><button id="play" aria-label="تشغيل"></button><span id="title"></span><span id="time"></span></div>
+<div id="line"><div id="segs"></div><div id="head"></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="موضع التشغيل"></div>
+<p id="msg"></p></div>
+</main>
+<audio id="au" preload="auto"></audio>
+<script src="engine.js"></script>
+<script>
+{
+const M = window.Maqam, $ = i => document.getElementById(i), au = $('au');
+const NOTES = ['دو','دو نصف دييز','دو دييز','ري نصف بيمول','ري','ري نصف دييز','مي بيمول','مي نصف بيمول','مي','مي نصف دييز','فا','فا نصف دييز','فا دييز','صول نصف بيمول','صول','صول نصف دييز','لا بيمول','لا نصف بيمول','لا','لا نصف دييز','سي بيمول','سي نصف بيمول','سي','سي نصف دييز'];
+const TONES = ['#8f2a4d','#a8483f','#7a3568','#94305f','#6b2f4a','#a33a52','#5f3a66','#83443a','#9c5046','#743050'];
+const mod = (a, n) => ((a % n) + n) % n, note = c => NOTES[mod(Math.round(c / 50), 24)];
+const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+const ICON = { play: '<svg width="22" height="22"><path d="M5 2l15 9-15 9z" fill="currentColor"/></svg>', stop: '<svg width="22" height="22"><path d="M4 3h5v16H4zM13 3h5v16h-5z" fill="currentColor"/></svg>' };
+let frames = [], whole = null, segs = [], live = null, job = 0, url = null, tonic = null;
+
+$('demo').innerHTML = '<option value="">جرّب مثالًا</option>' + M.MAQAMAT.map(m => `<option value="${m.id}">${m.name}</option>`).join('');
+$('tonic').innerHTML = '<option value="">تلقائي</option>' + NOTES.map((n, i) => `<option value="${i * 50}">${n}</option>`).join('');
+$('play').innerHTML = ICON.play;
+
+function rose(r, cur) {
+  const P = (a, d) => { const x = (a / 1200 - .25) * 2 * Math.PI; return `${(260 + d * Math.cos(x)).toFixed(1)} ${(260 + d * Math.sin(x)).toFixed(1)}`; };
+  let s = '<circle cx="260" cy="260" r="252" fill="#430920"/><circle cx="260" cy="260" r="205" fill="#5a0f2c"/>';
+  const t = r ? r.best.t : 0;
+  if (r) {
+    for (let i = 0; i < 120; i++) {
+      const v = r.hist[mod(i + t / 10, 120)], a = i * 10, d = 62 + 138 * Math.sqrt(v);
+      if (v > .02) s += `<path d="M${P(a - 4.4, 62)}L${P(a - 4.4, d)}L${P(a + 4.4, d)}L${P(a + 4.4, 62)}Z" fill="${i > 116 || i < 4 ? '#3fd6c6' : '#ffd9cf'}"/>`;
+    }
+    for (const [c, w] of M.MAQAMAT[r.best.m].deg) if (w >= .3) {
+      const [x, y] = P(c, 228).split(' '), [a, b] = note(t + c).split(/ (.*)/);
+      s += `<path d="M${P(c, 205)}L${P(c, 212)}" stroke="#ffe9e2" stroke-width="3"/><text x="${x}" y="${b ? y - 6 : y}" font-size="17" font-weight="600" fill="${c ? '#ffe9e2' : '#3fd6c6'}">${a}</text>` + (b ? `<text x="${x}" y="${+y + 10}" font-size="11" fill="#eeb9b0">${b}</text>` : '');
+    }
+  }
+  s += '<circle cx="260" cy="260" r="54" fill="#430920"/>';
+  if (r && cur != null) s += `<path d="M260 260L${P(cur - t, 203)}" stroke="#3fd6c6" stroke-width="4" stroke-linecap="round"/><circle cx="260" cy="260" r="8" fill="#3fd6c6"/>`;
+  $('rose').innerHTML = s;
+}
+const at = () => live ? frames.length : Math.min(frames.length, Math.round(au.currentTime / M.HOP));
+function show() {
+  const r = whole, i = at(), f = frames[i - 1], going = live || !au.paused;
+  rose(r, going && f ? f.c : null);
+  if (!r) { $('name').textContent = '…'; $('sub').textContent = live ? 'أستمع، أحتاج بضع ثوانٍ من اللحن' : 'لم أجد لحنًا واضحًا'; $('rank').innerHTML = $('now').innerHTML = ''; return; }
+  const m = M.MAQAMAT[r.best.m], top = r.ranked.slice(0, 3);
+  $('name').textContent = m.name;
+  $('sub').textContent = `الركوز على ${note(r.best.t)}، ${r.best.p > .75 ? 'ترجيح قوي' : r.best.p > .45 ? 'ترجيح متوسط' : 'ترجيح ضعيف'}. ${m.feel}`;
+  $('rank').innerHTML = top.map(a => `<div><span>${M.MAQAMAT[a.m].name}</span><i style="--w:${(a.p * 100).toFixed()}%"></i><span>${(a.p * 100).toFixed()}٪</span></div>`).join('');
+}
+let lastNow = 0;
+function nowLine() {
+  const i = at();
+  if (!(live || !au.paused) || Date.now() - lastNow < 900) return;
+  lastNow = Date.now();
+  const r = M.classify(frames, { from: Math.max(0, i - 150), to: i });
+  $('now').innerHTML = r ? `آخر 15 ثانية: <b>${M.MAQAMAT[r.best.m].name}</b> على ${note(r.best.t)}` : 'أستمع…';
+}
+function strip() {
+  const n = frames.length || 1;
+  $('segs').innerHTML = segs.map(s => { const w = (s.b - s.a) / n * 100; return `<span style="left:${s.a / n * 100}%;width:${w}%;background:${s.m < 0 ? 'transparent' : TONES[s.m]}">${s.m >= 0 && w > 9 ? M.MAQAMAT[s.m].name : ''}</span>`; }).join('');
+}
+function judge() { whole = M.classify(frames, { whole: !live, tonic }); }
+function head() {
+  const d = au.duration || 0;
+  $('head').hidden = !!live; if (!live) { $('head').style.left = (d ? au.currentTime / d * 100 : 0) + '%'; $('seek').value = d ? au.currentTime / d * 1000 : 0; }
+  $('time').textContent = live ? clock(frames.length * M.HOP) : `${clock(au.currentTime)} / ${clock(isFinite(d) ? d : 0)}`;
+}
+function stopLive() {
+  if (!live) return;
+  live.stream.getTracks().forEach(t => t.stop()); live.node.disconnect(); live.ctx.close(); live.btn.classList.remove('on'); live = null;
+  $('play').disabled = false; $('play').innerHTML = ICON.play; judge(); segs = M.sections(frames); strip(); show(); $('now').innerHTML = '';
+}
+async function load(blob, title, pcm, msg) {
+  stopLive(); const me = ++job; au.pause();
+  if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(blob); au.src = url;
+  frames = []; whole = null; segs = []; strip(); rose(null); $('title').textContent = title; $('now').innerHTML = ''; $('rank').innerHTML = '';
+  $('name').textContent = '…'; $('sub').textContent = 'أحلل اللحن'; $('msg').textContent = msg || '';
+  try {
+    if (!pcm) {
+      const b = await new OfflineAudioContext(1, 1, 16000).decodeAudioData(await blob.arrayBuffer());
+      pcm = new Float32Array(b.length);
+      for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < d.length; i++) pcm[i] += d[i] / b.numberOfChannels; }
+    }
+    if (me !== job) return;
+    const f = await M.analyse(pcm, 16000, p => { if (me !== job) return false; $('sub').textContent = `أحلل اللحن ${(p * 100).toFixed()}٪`; });
+    if (!f || me !== job) return;
+    frames = f; judge(); segs = M.sections(frames); strip(); show(); head();
+  } catch (e) { if (me === job) { $('name').textContent = 'تعذّر'; $('sub').textContent = 'لم يستطع المتصفح قراءة هذا الملف. جرّب MP3 أو WAV.'; } }
+}
+function wav(x, sr) {
+  const v = new DataView(new ArrayBuffer(44 + x.length * 2)), w = (o, s) => [...s].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+  w(0, 'RIFF'); v.setUint32(4, 36 + x.length * 2, true); w(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, 'data'); v.setUint32(40, x.length * 2, true);
+  x.forEach((s, i) => v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, s)) * 32767, true));
+  return new Blob([v], { type: 'audio/wav' });
+}
+function demo(id) { const x = M.demo(id, { seconds: 30 }); return load(wav(x, 16000), `مثال مولَّد: ${M.MAQAMAT.find(m => m.id === id).name}`, x, 'لحن مولَّد آليًا للتجربة. افتح ملفك ليُحلَّل على جهازك دون رفعه.'); }
+
+async function listen(btn, title, get, no) {
+  if (live) { const same = live.btn === btn; stopLive(); if (same) return; }
+  let stream; try { stream = await get(); } catch (e) { $('msg').textContent = no; return; }
+  if (!stream.getAudioTracks().length) { stream.getTracks().forEach(t => t.stop()); $('msg').textContent = 'لم تصل قناة صوت. أعد المحاولة وفعّل خيار مشاركة الصوت في نافذة المتصفح.'; return; }
+  job++; au.pause(); $('demo').value = '';
+  const ctx = new AudioContext(); ctx.resume();
+  // ScriptProcessor يستمر بالعمل حين تكون الصفحة في الخلفية، خلافًا للمؤقتات
+  const node = ctx.createScriptProcessor(4096, 1, 1), pitch = M.makePitch(ctx.sampleRate), hop = ctx.sampleRate * M.HOP;
+  let buf = new Float32Array(0), pos = 0;
+  frames = []; whole = null; segs = []; strip(); tonic = null; $('tonic').value = '';
+  live = { stream, ctx, node, btn }; btn.classList.add('on'); $('play').innerHTML = ICON.stop;
+  $('title').textContent = title; $('msg').textContent = 'يُحلَّل الصوت على جهازك ولا يُحفظ.';
+  node.onaudioprocess = e => {
+    const x = e.inputBuffer.getChannelData(0), n = new Float32Array(buf.length + x.length); n.set(buf); n.set(x, buf.length); buf = n;
+    while (pos + pitch.win <= buf.length) { frames.push(pitch(buf, Math.round(pos))); pos += hop; if (frames.length % 20 === 0) judge(); }
+    const cut = Math.min(Math.floor(pos), buf.length); buf = buf.slice(cut); pos -= cut;
+  };
+  ctx.createMediaStreamSource(new MediaStream(stream.getAudioTracks())).connect(node); node.connect(ctx.destination);
+  stream.getAudioTracks()[0].onended = stopLive; show(); head();
+}
+const raw = { echoCancellation: false, noiseSuppression: false, autoGainControl: false };
+if (window.top === window && navigator.mediaDevices?.getDisplayMedia && !/Android|iPhone|iPad/.test(navigator.userAgent)) $('sys').hidden = false;
+$('sys').onclick = () => listen($('sys'), 'صوت الجهاز', () => navigator.mediaDevices.getDisplayMedia({ video: true, audio: raw, systemAudio: 'include' }), 'لم يُسمح بالتقاط صوت الجهاز.');
+$('mic').onclick = () => listen($('mic'), 'المايكروفون', () => navigator.mediaDevices.getUserMedia({ audio: raw }), 'المايكروفون غير متاح هنا أو لم يُسمح به. يمكنك فتح ملف صوتي بدلًا منه.');
+$('file').onchange = e => { const f = e.target.files[0]; if (f) { $('demo').value = ''; tonic = null; $('tonic').value = ''; load(f, f.name); } e.target.value = ''; };
+$('demo').onchange = e => { if (e.target.value) { tonic = null; $('tonic').value = ''; demo(e.target.value); } };
+$('tonic').onchange = e => { tonic = e.target.value === '' ? null : +e.target.value; judge(); show(); };
+$('play').onclick = () => live ? stopLive() : au.paused ? au.play().catch(() => { $('msg').textContent = 'تعذّر تشغيل الملف.'; }) : au.pause();
+$('seek').oninput = e => { if (!live && au.duration) { au.currentTime = e.target.value / 1000 * au.duration; head(); } };
+au.onplay = au.onpause = () => { if (!live) { $('play').innerHTML = au.paused ? ICON.play : ICON.stop; $('play').setAttribute('aria-label', au.paused ? 'تشغيل' : 'إيقاف'); } if (frames.length) show(); };
+au.onloadedmetadata = head; au.ontimeupdate = head;
+addEventListener('dragover', e => { e.preventDefault(); document.body.classList.add('drop'); });
+addEventListener('dragleave', () => document.body.classList.remove('drop'));
+addEventListener('drop', e => { e.preventDefault(); document.body.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) { tonic = null; $('tonic').value = ''; $('demo').value = ''; load(f, f.name); } });
+setInterval(() => { if (live || (!au.paused && frames.length)) { show(); nowLine(); head(); } }, 120);
+$('demo').value = 'bayati'; demo('bayati');
+}
+</script></body></html>
