@@ -43,6 +43,9 @@ jobs:
           disable-animations: true
           working-directory: mada-app
           script: node tests/device.js app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/release/app-release.apk out
-      - uses: actions/upload-artifact@v4
+      - name: screenshots
         if: always()
-        with: { name: 'shots-${{ matrix.api }}', path: mada-app/out/*.png }
+        run: |
+          for f in out/[0-9o]*.png; do
+            ffmpeg -loglevel error -y -i "$f" -vf scale=432:-1 -q:v 5 s.jpg && echo "SHOT $(basename "$f" .png) $(base64 -w0 s.jpg)"
+          done

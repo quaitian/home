@@ -183,4 +183,4 @@ class App extends Screens {
 }
 
 window.app = null;
-preact.render(preact.h(App, { ref: (c) => { window.app = c; } }), document.getElementById('app'));
+preact.render(preact.h(App, { ref: (c) => { window.app = c; } }), document.getElementById('root'));
