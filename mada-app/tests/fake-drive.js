@@ -6,7 +6,7 @@ const server = http.createServer((q, r) => { const parts = [];
   q.on('error', () => {}); q.on('data', (d) => { parts.push(d); });
   const u = new URL(q.url, 'http://x'), cutting = q.method === 'PUT' && fault.cut > 0 && +(q.headers['content-length'] ?? 0) > 0;
   if (cutting) { fault.cut--; const s = sessions.get(u.pathname), at = +/bytes (\d+)-/.exec(q.headers['content-range'])[1]; let got = Buffer.alloc(0);
-    q.on('data', (d) => { got = Buffer.concat([got, d]); if (got.length >= 262144 && !q.socket.destroyed) { if (at === s.body.length) s.body = Buffer.concat([s.body, got.subarray(0, 262144)]); q.socket.destroy(); } }); return; }
+    q.on('data', (d) => { got = Buffer.concat([got, d]); if (got.length >= Math.min(262144, +q.headers['content-length']) && !q.socket.destroyed) { if (at === s.body.length) s.body = Buffer.concat([s.body, got.subarray(0, 262144)]); q.socket.destroy(); } }); return; }
   q.on('end', () => { const body = Buffer.concat(parts), p = u.pathname, method = q.headers['x-http-method-override'] ?? q.method;
     if (p === '/_fault') { fault = Object.fromEntries([...u.searchParams].map(([k, v]) => [k, +v])); return send(r, 200, {}); }
     if (p === '/_dump') return send(r, 200, [...files.values()].map((f) => ({ ...f, body: f.body?.length, text: f.mimeType === 'application/json' ? f.body.toString() : undefined })));

@@ -115,7 +115,7 @@ class App extends Screens {
     const hr = wheel(3, 'الساعة', 0, 23, 1, (v) => N(v % 12 || 12), '50px');
     const [hu, hd] = this.wheelKeys(5, flipPm, flipPm), half = { ...this.hands(5), name: 'الفترة', val: pm ? 'مساءً' : 'صباحاً', prev: pm ? 'صباحاً' : 'مساءً', next: pm ? 'صباحاً' : 'مساءً', up: hu, down: hd, upName: 'تبديل الفترة', downName: 'تبديل الفترة', size: '32px' };
     const back = (a) => () => put([...a.slice(0, 3), A[3], A[4]]), y = new Date(utc(NOW) - 864e5);
-    const W = { title: w.title, body: w.body, bg: COL[w.c][0], fg: COL[w.c][1], parts: wp, numSize: wp.length > 2 ? '40px' : wp.length > 1 ? '50px' : roomy ? '68px' : '52px', roomy, near: roomy ? '48px' : '40px', mid: roomy ? '68px' : '56px', pad: roomy ? `14px 20px ${14 + B}px` : `4px 20px ${8 + B}px`,
+    const W = { title: w.title, body: w.body, bg: COL[w.c][0], fg: COL[w.c][1], parts: wp, calm: PH >= 560, numSize: wp.length > 2 ? '40px' : wp.length > 1 ? '50px' : roomy ? '68px' : '52px', roomy, near: roomy ? '48px' : '40px', mid: roomy ? '68px' : '56px', pad: roomy ? `14px 20px ${14 + B}px` : `4px 20px ${8 + B}px`,
       dateShort: `${N(A[2])} ${MON[A[1] - 1]} ${N(A[0])}`, dateLong: this.day(A) + '، ' + this.clock(A), time: this.clock(A), kept: kept && up === null, status: up !== null ? 'المسودة باقية حتى يكتمل الرفع' : stop ? stop : !kept ? '' : S.off ? 'مسودة محفوظة على الهاتف مؤقتاً' : 'المسودة محفوظة',
       toss: () => set({ screen: S.off ? 'offline' : 'home', drafts: drafts.filter((x) => x.key !== key), gone: S.off ? null : { list: 'drafts', item: { ...w, key } }, draft: null, stop: null }),
       saveText: S.off ? 'احتفظ بها مسودة' : stop ? 'أعد الرفع' : up === null ? 'احفظ في السحابة' : `يُرفع إلى السحابة ${N(up)}٪`, up: (up ?? 0) / 100,
