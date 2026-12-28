@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+
+// مفتاح التوقيع خارج المستودع. انظر README.
+def keys = new Properties()
+def keyFile = rootProject.file('keystore.properties')
+if (keyFile.exists()) keyFile.withInputStream { keys.load(it) }
+
+android {
+    namespace 'io.github.quaitian.mada'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'io.github.quaitian.mada'
+        minSdk 28
+        targetSdk 35
+        versionCode 1
+        versionName '1.0'
+        manifestPlaceholders = [cleartext: 'false']
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (keyFile.exists()) {
+                storeFile file(keys['storeFile'])
+                storePassword keys['storePassword']
+                keyAlias keys['keyAlias']
+                keyPassword keys['keyPassword']
+            }
+        }
+    }
+    buildTypes {
+        // نسخة الاختبار تقبل خادم Drive وهمياً على الشبكة المحلية
+        debug { manifestPlaceholders = [cleartext: 'true'] }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (keyFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies { implementation 'com.google.android.gms:play-services-auth:21.3.0' }

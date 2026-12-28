@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'self';style-src 'self' 'unsafe-inline';font-src 'self';img-src 'self';media-src 'self'">
+<title>مضى</title>
+<style>
+@font-face{font-family:Rakkas;font-weight:400;font-display:block;src:url(fonts/rakkas-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122}
+@font-face{font-family:Rakkas;font-weight:400;font-display:block;src:url(fonts/rakkas-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;font-weight:400;font-display:block;src:url(fonts/alexandria-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122}
+@font-face{font-family:Alexandria;font-weight:400;font-display:block;src:url(fonts/alexandria-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;font-weight:500;font-display:block;src:url(fonts/alexandria-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122}
+@font-face{font-family:Alexandria;font-weight:500;font-display:block;src:url(fonts/alexandria-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;font-weight:700;font-display:block;src:url(fonts/alexandria-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-200B,U+2010-206F,U+20AC,U+2122}
+@font-face{font-family:Alexandria;font-weight:700;font-display:block;src:url(fonts/alexandria-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC}
+html,body{margin:0;height:100%;overflow:hidden;background:#f7bfc6}
+*{-webkit-tap-highlight-color:transparent}
+button,svg,h1,h2{user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+</style>
+</head>
+<body>
+<template id="screens">
+<div dir="rtl" style="--sky:#f7bfc6;--ochre:#e9a820;--honey:#f3bf4a;--brick:#c03c1a;--mint:#bfdcc8;--green:#1c5e49;--plum:#481b3c;--blue:#2b3f8c;--ink:#1d1220;--white:#fff;--show:Rakkas,'Noto Kufi Arabic',serif;--text:Alexandria,'Noto Sans Arabic',sans-serif;--t:{{ insetT }};--b:{{ insetB }};position:relative;width:{{ W }};height:{{ H }};box-sizing:border-box;overflow:hidden;background:var(--sky);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.6">
+
+<sc-if value="{{ isHome }}">
+<div style="position:absolute;left:0;right:0;top:0;z-index:2;height:calc(116px + var(--t));box-sizing:border-box;background:var(--sky);padding:calc(4px + var(--t)) 20px 0">
+<sc-if value="{{ headWave }}"><svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:calc(114px + var(--t));width:100%;height:24px;pointer-events:none"><path d="M0 0H390V8C310 28 240 8 180 12S60 2 0 16Z" fill="var(--sky)"></path></svg></sc-if>
+<div style="display:flex;align-items:center;gap:4px">
+<h1 style="margin:0;flex:1;font:400 46px/60px var(--show);height:60px">مضى</h1>
+<button aria-label="بحث" onClick="{{ toggleSearch }}" style="width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer;padding:12px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="M15.5 15.5L21 21"></path></svg></button>
+<button aria-label="طريقة الاحتساب" onClick="{{ goCount }}" style="width:48px;height:48px;border:0;background:none;color:inherit;cursor:pointer;padding:12px"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"></path><circle cx="15" cy="7" r="3"></circle><circle cx="9" cy="17" r="3"></circle></svg></button>
+</div>
+<sc-if value="{{ searching }}">
+<input id="q" aria-label="ابحث في اليوميات" placeholder="ابحث في العناوين والتفاصيل" value="{{ q }}" onChange="{{ setQ }}" style="width:100%;box-sizing:border-box;height:44px;border:0;border-bottom:2px solid var(--ink);background:none;font:400 16px var(--text);color:inherit">
+</sc-if>
+<sc-if value="{{ notSearching }}">
+<div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span style="font-size:15px;white-space:nowrap">{{ todayText }}</span>
+<sc-if value="{{ notEmpty }}">
+<span role="group" aria-label="طريقة الاستعراض" style="display:flex;margin-inline-end:-6px">
+<sc-for list="{{ views }}" as="v">
+<button aria-pressed="{{ v.on }}" onClick="{{ v.pick }}" style="height:44px;padding:0 8px;border:0;background:none;color:inherit;font:{{ v.wt }} 15px var(--text);text-decoration:{{ v.line }};text-decoration-thickness:3px;text-underline-offset:7px;cursor:pointer">{{ v.name }}</button>
+</sc-for>
+</span>
+</sc-if>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{ isLayers }}">
+<div style="position:absolute;left:0;right:0;top:calc(116px + var(--t));bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;background:{{ homeBg }}">
+<div style="height:20px;background:{{ firstBg }}"></div>
+<sc-for list="{{ layers }}" as="l">
+<button onClick="{{ l.open }}" style="position:relative;display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:{{ l.h }};box-sizing:border-box;border:0;padding:2px 20px 34px;background:{{ l.bg }};color:{{ l.fg }};text-align:start;font:400 14px/1.5 var(--text);cursor:pointer">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;right:0;top:-24px;width:100%;height:26px;pointer-events:none"><path d="{{ l.wave }}" fill="{{ l.bg }}"></path><path d="{{ l.edge }}" fill="none" stroke="{{ l.fg }}" stroke-width="2" opacity="{{ l.edgeOp }}"></path></svg>
+<svg aria-hidden="true" viewBox="0 0 390 60" preserveAspectRatio="none" style="position:absolute;left:0;right:0;bottom:16px;width:100%;height:{{ l.seamH }};pointer-events:none"><path d="{{ l.seam }}" fill="currentColor" opacity=".13"></path></svg>
+<span style="position:relative;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;font-family:var(--show)">
+<sc-for list="{{ l.parts }}" as="p">
+<span style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap"><span style="font-size:{{ l.numSize }};line-height:.98">{{ p.big }}</span><span style="font-size:24px;line-height:1.12">{{ p.unit }}</span></span>
+</sc-for>
+</span>
+<span style="position:relative;font-weight:700;font-size:17px;max-width:{{ l.room }};line-height:1.7;margin:-4px 0;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ l.title }}</span>
+<span style="position:relative">{{ l.date }}</span>
+<sc-for list="{{ l.thumbs }}" as="t"><img src="{{ t.src }}" alt="{{ t.name }}" style="position:absolute;left:20px;top:8px;width:92px;height:92px;object-fit:cover;border-radius:54% 46% 50% 50%/48% 56% 44% 52%"></sc-for>
+</button>
+</sc-for>
+
+<sc-if value="{{ noHits }}">
+<div style="padding:24px 20px;font-weight:500">لا توجد يومية بهذه الكلمات.</div>
+</sc-if>
+
+<sc-if value="{{ empty }}">
+<div style="position:absolute;left:0;right:0;top:140px;bottom:0;background:var(--ochre);padding:34px 20px">
+<svg aria-hidden="true" viewBox="0 0 390 60" preserveAspectRatio="none" style="position:absolute;left:0;top:-58px;width:100%;height:60px"><path d="M0 40C70 6 130 10 200 30S330 54 390 18V60H0Z" fill="var(--ochre)"></path></svg>
+<h2 style="margin:0 0 12px;font:400 46px/1.15 var(--show)">الأرض ما زالت بِكراً</h2>
+<p style="margin:0 0 24px;max-width:300px">اكتب شيئاً حدث، اليوم أو قبل سنوات. يصير طبقة هنا، ويبدأ عدّ ما مضى عليه.</p>
+<button onClick="{{ goNew }}" style="height:56px;padding:0 26px;border:0;border-radius:28px;background:var(--ink);color:var(--white);font:700 17px var(--text);cursor:pointer">اكتب أول يومية</button>
+</div>
+</sc-if>
+<div style="height:calc(98px + var(--b))"></div>
+</div>
+</sc-if>
+<sc-if value="{{ isRoad }}">
+<div tabindex="0" aria-label="الطريق: مرّر للرجوع في الزمن" ref="{{ road.ref }}" onScroll="{{ road.scroll }}" style="position:absolute;left:0;right:0;top:calc(116px + var(--t));bottom:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;scroll-snap-type:y proximity">
+<div style="position:relative;height:{{ road.long }}">
+<sc-for list="{{ road.stops }}" as="t"><div style="position:absolute;top:{{ t.y }};height:1px;width:1px;scroll-snap-align:start"></div></sc-for>
+<div style="position:sticky;top:0;height:{{ road.h }};overflow:hidden">
+<svg aria-hidden="true" viewBox="{{ road.box }}" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%">
+<circle cx="{{ road.sunX }}" cy="{{ road.sunY }}" r="46" fill="var(--honey)"></circle>
+<path d="{{ road.far }}" fill="var(--plum)"></path><path d="{{ road.mid }}" fill="var(--brick)"></path><path d="{{ road.land }}" fill="var(--ochre)"></path><path d="{{ road.dune }}" fill="var(--honey)"></path>
+<path d="{{ road.way }}" fill="var(--ink)"></path>
+<sc-for list="{{ road.dashes }}" as="k"><path d="{{ k.d }}" fill="var(--white)"></path></sc-for>
+</svg>
+<div style="position:absolute;top:0;right:20px;font:400 {{ road.yearSize }}/1.18 var(--show)">{{ road.year }}</div>
+<sc-for list="{{ road.signs }}" as="g">
+<button aria-label="{{ g.name }}" onClick="{{ g.go }}" style="position:absolute;left:{{ g.x }};top:{{ g.y }};z-index:{{ g.z }};width:226px;height:220px;margin:-220px 0 0 -113px;padding:0;border:0;background:none;transform:scale({{ g.s }});transform-origin:50% 100%;text-align:start;font:400 14px/1.45 var(--text);cursor:pointer">
+<span style="position:absolute;left:46px;right:46px;top:120px;bottom:0;box-sizing:border-box;border:solid var(--ink);border-width:0 9px"></span>
+<span style="position:absolute;inset:0 0 72px;box-sizing:border-box;border:4px {{ g.edge }} {{ g.rim }};border-radius:14px;background:{{ g.bg }};color:{{ g.fg }};padding:4px 14px 8px;display:flex;flex-direction:column;justify-content:center">
+<span style="display:flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;font-family:var(--show)">
+<sc-for list="{{ g.parts }}" as="p"><span style="display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap"><span style="font-size:{{ g.size }};line-height:1.02">{{ p.big }}</span><span style="font-size:22px;line-height:1">{{ p.unit }}</span></span></sc-for>
+</span>
+<span style="font-weight:700;font-size:16px;line-height:1.7;margin:-3px 0;flex:none;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ g.title }}</span>
+<span>{{ g.date }}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ notEmpty }}">
+<div style="position:absolute;left:0;right:0;bottom:0;background:var(--ink);color:var(--white);display:flex;align-items:center;gap:12px;padding:14px 20px calc(10px + var(--b));z-index:3">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-20px;width:100%;height:22px"><path d="M0 10C50 22 120 20 180 12S310 0 390 14V26H0Z" fill="var(--ink)"></path></svg>
+<button onClick="{{ goNew }}" style="position:relative;flex:1;height:52px;border:0;border-radius:26px;background:var(--sky);color:var(--ink);font:700 16px var(--text);cursor:pointer">يومية جديدة</button>
+<div role="group" aria-label="وحدات الاحتساب" style="position:relative;display:flex">
+<sc-for list="{{ units }}" as="u">
+<button aria-pressed="{{ u.on }}" onClick="{{ u.flip }}" style="min-width:62px;height:52px;border:0;background:none;color:var(--white);opacity:{{ u.op }};font:{{ u.wt }} 15px var(--text);text-decoration:{{ u.line }};text-decoration-thickness:3px;text-underline-offset:9px;cursor:pointer">{{ u.name }}</button>
+</sc-for>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{ gone }}">
+<div role="status" style="position:absolute;left:20px;right:20px;bottom:calc(110px + var(--b));z-index:3;display:flex;align-items:center;justify-content:space-between;background:var(--white);color:var(--ink);padding:4px 18px;border-radius:14px"><span style="padding:10px 0">{{ goneText }}</span><sc-if value="{{ canUndo }}"><button onClick="{{ undo }}" style="height:48px;border:0;background:none;color:var(--brick);font:700 16px var(--text);cursor:pointer">تراجع</button></sc-if></div>
+</sc-if>
+</sc-if>
+
+<sc-if value="{{ isDetail }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;background:{{ d.bg }};color:{{ d.fg }}">
+<button onClick="{{ d.goNewer }}" style="flex:none;height:calc(68px + var(--t));border:0;padding:calc(8px + var(--t)) 20px 0;background:{{ d.newerBg }};color:{{ d.newerFg }};display:flex;justify-content:space-between;align-items:baseline;gap:12px;font:500 15px var(--text);cursor:pointer;text-align:start"><span style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ d.newer }}</span><span style="white-space:nowrap">{{ d.newerAge }}</span></button>
+<div style="position:relative;flex:1;min-height:0;display:flex;flex-direction:column;padding:6px 20px 0">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-24px;width:100%;height:26px"><path d="{{ d.wave }}" fill="{{ d.bg }}"></path></svg>
+<div data-key="{{ d.key }}" style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;margin:0 -20px;padding:0 20px">
+<div style="font-family:var(--show);display:flex;flex-direction:column">
+<sc-for list="{{ d.parts }}" as="p">
+<div style="display:flex;align-items:baseline;gap:14px;white-space:nowrap"><span style="font-size:{{ d.numSize }};line-height:{{ d.numLh }}">{{ p.big }}</span><span style="font-size:{{ d.unitSize }};line-height:1">{{ p.unit }}</span></div>
+</sc-for>
+</div>
+<div style="margin-top:4px;font-weight:500">{{ d.mile }}</div>
+<div role="group" aria-label="وحدات الاحتساب" style="display:flex;gap:8px;margin:6px 0 10px">
+<sc-for list="{{ units }}" as="u">
+<button aria-pressed="{{ u.on }}" onClick="{{ u.flip }}" style="flex:1;height:46px;border:2px solid currentColor;border-radius:23px;background:{{ u.dBg }};color:{{ u.dFg }};font:500 15px var(--text);cursor:pointer">{{ u.name }}</button>
+</sc-for>
+</div>
+<h1 style="margin:0;font:700 25px/1.4 var(--text);overflow-wrap:anywhere">{{ d.title }}</h1>
+<div style="margin:2px 0 10px">{{ d.date }}</div>
+<sc-if value="{{ d.hasMedia }}">
+<div style="display:flex;gap:8px;margin:0 -20px 12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity">
+<sc-for list="{{ d.media }}" as="t">
+<button aria-label="{{ t.open }}" onClick="{{ t.view }}" style="position:relative;flex:none;width:{{ t.w }};height:138px;border:0;padding:0;background:var(--ink);color:var(--white);scroll-snap-align:start;cursor:pointer">
+<sc-if value="{{ t.has }}"><img src="{{ t.src }}" alt="{{ t.name }}" style="display:block;width:100%;height:100%;object-fit:cover"></sc-if>
+<sc-if value="{{ t.isVid }}"><svg aria-hidden="true" viewBox="0 0 56 56" style="position:absolute;left:50%;top:50%;width:56px;height:56px;margin:-28px 0 0 -28px"><circle cx="28" cy="28" r="28" fill="var(--ink)"></circle><path d="M22 17L40 28L22 39Z" fill="var(--white)"></path></svg></sc-if>
+</button>
+</sc-for>
+</div>
+</sc-if>
+<div style="line-height:1.85">
+<sc-for list="{{ d.lines }}" as="n"><div style="white-space:{{ n.wrap }};overflow-wrap:anywhere;word-spacing:{{ n.gap }}">{{ n.text }}</div></sc-for>
+</div>
+</div>
+<div style="display:flex;gap:4px;margin:0 -12px;padding:4px 0 22px">
+<button onClick="{{ goHome }}" style="height:48px;padding:0 12px;border:0;background:none;color:inherit;font:700 16px var(--text);cursor:pointer">كل الطبقات</button>
+<span style="flex:1"></span>
+<button onClick="{{ d.edit }}" style="height:48px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px var(--text);cursor:pointer">تعديل</button>
+<button onClick="{{ d.del }}" style="height:48px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px var(--text);cursor:pointer">حذف</button>
+</div>
+</div>
+<button onClick="{{ d.goOlder }}" style="position:relative;flex:none;height:calc(62px + var(--b));border:0;padding:0 20px calc(2px + var(--b));background:{{ d.olderBg }};color:{{ d.olderFg }};display:flex;justify-content:space-between;align-items:center;gap:12px;font:500 15px var(--text);cursor:pointer;text-align:start"><svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-24px;width:100%;height:26px"><path d="{{ d.olderWave }}" fill="{{ d.olderBg }}"></path></svg><span style="min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">{{ d.older }}</span><span style="white-space:nowrap">{{ d.olderAge }}</span></button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isWrite }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column">
+<div style="flex:none;display:flex;align-items:center;padding:calc(4px + var(--t)) 8px 0"><button onClick="{{ cancel }}" style="height:48px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px var(--text);cursor:pointer">إغلاق</button>
+<span role="status" style="flex:1;text-align:center;font-size:14px">{{ w.status }}</span>
+<sc-if value="{{ w.kept }}"><button onClick="{{ w.toss }}" style="height:48px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px var(--text);cursor:pointer">حذفها</button></sc-if></div>
+<div style="flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;display:flex;flex-direction:column">
+<div style="flex:1 0 auto;display:flex;flex-direction:column;padding:4px 20px 30px">
+<label for="t" style="font-weight:500;font-size:14px">ماذا حدث؟</label>
+<input id="t" value="{{ w.title }}" onChange="{{ w.setTitle }}" placeholder="عنوان اليومية" style="width:100%;box-sizing:border-box;border:0;border-bottom:2px solid var(--ink);background:none;color:inherit;font:700 25px/1.5 var(--text);padding:4px 0 8px;border-radius:0">
+<label for="b" style="font-weight:500;font-size:14px;margin-top:14px">التفاصيل</label>
+<textarea id="b" value="{{ w.body }}" onChange="{{ w.setBody }}" placeholder="اكتب ما تريد أن تتذكّره" style="flex:1 0 92px;width:100%;box-sizing:border-box;resize:none;border:0;background:none;color:inherit;font:400 16px/1.85 var(--text);padding:4px 0;scrollbar-width:none"></textarea>
+<div style="display:flex;align-items:center;gap:10px;flex:none;height:76px;overflow-x:auto;scrollbar-width:none">
+<sc-for list="{{ w.media }}" as="t">
+<button aria-label="{{ t.drop }}" onClick="{{ t.remove }}" style="position:relative;flex:none;width:72px;height:72px;border:0;padding:0;background:none;color:var(--white);cursor:pointer">
+<sc-if value="{{ t.has }}"><img src="{{ t.src }}" alt="" style="display:block;width:100%;height:100%;object-fit:cover;border-radius:54% 46% 50% 50%/48% 56% 44% 52%"></sc-if>
+<sc-if value="{{ t.isVid }}"><svg aria-hidden="true" viewBox="0 0 56 56" style="position:absolute;left:22px;top:22px;width:28px;height:28px"><circle cx="28" cy="28" r="28" fill="var(--ink)"></circle><path d="M22 17L40 28L22 39Z" fill="var(--white)"></path></svg></sc-if>
+<svg aria-hidden="true" viewBox="0 0 24 24" style="position:absolute;left:0;top:0;width:24px;height:24px"><circle cx="12" cy="12" r="12" fill="var(--ink)"></circle><path d="M8 8l8 8M16 8l-8 8" stroke="var(--white)" stroke-width="2.2" stroke-linecap="round"></path></svg>
+</button>
+</sc-for>
+<button onClick="{{ w.add }}" style="flex:none;height:52px;box-sizing:border-box;border:2px solid var(--ink);border-radius:26px;padding:0 18px;background:none;color:inherit;font:500 15px var(--text);cursor:pointer">{{ w.addText }}</button>
+</div>
+</div>
+<div style="position:relative;flex:none;background:{{ w.bg }};color:{{ w.fg }};padding:6px 20px 2px">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-24px;width:100%;height:26px"><path d="M0 12C60 0 120 6 180 14S310 26 390 6V26H0Z" fill="{{ w.bg }}"></path></svg>
+<div style="display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;font-family:var(--show)">
+<sc-for list="{{ w.parts }}" as="p">
+<span style="display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap"><span style="font-size:{{ w.numSize }};line-height:1.1">{{ p.big }}</span><span style="font-size:28px">{{ p.unit }}</span></span>
+</sc-for>
+</div>
+<div style="display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;margin:8px 0 14px">
+<button onClick="{{ goPick }}" style="height:64px;border:0;border-bottom:2px solid currentColor;background:none;color:inherit;padding:0;text-align:start;font:700 16px/1.5 var(--text);cursor:pointer"><span style="display:block;font-weight:400;font-size:14px">التاريخ</span>{{ w.dateShort }}</button>
+<button onClick="{{ goPick }}" style="height:64px;border:0;border-bottom:2px solid currentColor;background:none;color:inherit;padding:0;text-align:start;font:700 16px/1.5 var(--text);cursor:pointer"><span style="display:block;font-weight:400;font-size:14px">الوقت</span>{{ w.time }}</button>
+</div>
+<div role="group" aria-label="لون الطبقة" style="display:flex;justify-content:space-between;margin:0 -4px 6px">
+<sc-for list="{{ w.swatches }}" as="s">
+<button aria-label="{{ s.name }}" aria-pressed="{{ s.on }}" onClick="{{ s.pick }}" style="width:48px;height:48px;border:4px solid {{ w.bg }};border-radius:24px;background:{{ s.bg }};color:{{ w.fg }};box-shadow:{{ s.ring }};cursor:pointer"></button>
+</sc-for>
+</div>
+</div>
+</div>
+<div style="flex:none;background:{{ w.bg }};color:{{ w.fg }};padding:8px 20px calc(12px + var(--b))"><button onClick="{{ save }}" style="position:relative;overflow:hidden;width:100%;height:56px;border:0;border-radius:28px;background:var(--ink);color:var(--white);font:700 17px var(--text);cursor:pointer"><span style="position:absolute;inset:0;background:var(--brick);transform:scaleX({{ w.up }});transform-origin:right"></span><span role="status" style="position:relative">{{ w.saveText }}</span></button></div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isPick }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column;background:{{ w.bg }};color:{{ w.fg }}">
+<div style="background:var(--sky);color:var(--ink);flex:none;padding:calc(8px + var(--t)) 20px 28px">
+<h1 style="margin:0;font:400 40px/54px var(--show)">متى حدث؟</h1>
+<div style="display:flex;gap:8px;margin-top:14px">
+<sc-for list="{{ w.quick }}" as="k">
+<button onClick="{{ k.go }}" style="flex:1 1 auto;height:46px;padding:0 8px;border:2px solid var(--ink);border-radius:23px;background:none;color:inherit;font:500 14px var(--text);white-space:nowrap;cursor:pointer">{{ k.name }}</button>
+</sc-for>
+</div>
+</div>
+<div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:0;padding:{{ w.pad }}">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-24px;width:100%;height:26px"><path d="M0 8C70 24 130 20 200 10S320 2 390 18V26H0Z" fill="{{ w.bg }}"></path></svg>
+<sc-for list="{{ w.rows }}" as="r">
+<div style="display:grid;grid-template-columns:{{ r.cols }};gap:8px">
+<sc-for list="{{ r.wheels }}" as="c">
+<div role="group" aria-label="{{ c.name }}" onPointerDown="{{ c.grab }}" onPointerMove="{{ c.drag }}" onPointerUp="{{ c.free }}" onPointerCancel="{{ c.free }}" style="touch-action:none;display:flex;flex-direction:column;align-items:stretch;text-align:center">
+<button aria-label="{{ c.upName }}" onClick="{{ c.up }}" style="height:{{ w.near }};border:0;background:none;color:inherit;opacity:.85;font:400 24px var(--show);cursor:pointer">{{ c.prev }}</button>
+<div style="font:400 {{ c.size }}/{{ w.mid }} var(--show);height:{{ w.mid }};border-block:2px solid currentColor;white-space:nowrap">{{ c.val }}</div>
+<button aria-label="{{ c.downName }}" onClick="{{ c.down }}" style="height:{{ w.near }};border:0;background:none;color:inherit;opacity:.85;font:400 24px var(--show);cursor:pointer">{{ c.next }}</button>
+</div>
+</sc-for>
+</div>
+</sc-for>
+<div style="flex:none">
+<sc-if value="{{ w.roomy }}"><div>{{ w.dateLong }}</div></sc-if>
+<div style="display:flex;align-items:baseline;flex-wrap:wrap;column-gap:12px;font-family:var(--show)"><span style="font-size:28px">مضى</span>
+<sc-for list="{{ w.parts }}" as="p">
+<span style="display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap"><span style="font-size:{{ w.numSize }};line-height:1.15">{{ p.big }}</span><span style="font-size:28px">{{ p.unit }}</span></span>
+</sc-for>
+</div>
+</div>
+<button onClick="{{ donePick }}" style="height:56px;border:0;border-radius:28px;background:var(--ink);color:var(--white);font:700 17px var(--text);cursor:pointer">اعتماد التاريخ</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isCount }}">
+<div style="position:absolute;inset:0;display:flex;flex-direction:column">
+<div style="flex:none;padding:calc(4px + var(--t)) 20px 26px">
+<button onClick="{{ goHome }}" style="height:48px;margin-inline-start:-12px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px var(--text);cursor:pointer">رجوع</button>
+<h1 style="margin:0;font:400 40px/54px var(--show)">كيف تعدّ ما مضى؟</h1>
+<div>{{ sampleText }}</div>
+</div>
+<div role="radiogroup" aria-label="طريقة الاحتساب" style="flex:1;display:flex;flex-direction:column">
+<sc-for list="{{ modes }}" as="m">
+<button role="radio" aria-checked="{{ m.on }}" onClick="{{ m.pick }}" style="position:relative;flex:1;min-height:0;border:0;background:{{ m.bg }};color:{{ m.fg }};padding:0 20px 12px;display:flex;align-items:center;gap:12px;text-align:start;font:500 15px var(--text);cursor:pointer">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-20px;width:100%;height:22px;pointer-events:none"><path d="{{ m.wave }}" fill="{{ m.bg }}"></path></svg>
+<span style="width:26px;height:26px;box-sizing:border-box;flex:none;border:2px solid currentColor;border-radius:13px;padding:4px"><span style="display:block;width:14px;height:14px;border-radius:7px;background:currentColor;opacity:{{ m.dot }}"></span></span>
+<span style="flex:1">{{ m.name }}</span>
+<span style="font:400 27px/1.2 var(--show);white-space:nowrap">{{ m.ex }}</span>
+</button>
+</sc-for>
+</div>
+<div style="position:relative;background:var(--ink);color:var(--white);display:flex;flex-wrap:wrap;align-items:center;flex:none;padding:6px 20px calc(6px + var(--b))">
+<svg aria-hidden="true" viewBox="0 0 390 26" preserveAspectRatio="none" style="position:absolute;left:0;top:-20px;width:100%;height:22px"><path d="M0 10C50 22 120 20 180 12S310 0 390 14V26H0Z" fill="var(--ink)"></path></svg>
+<span style="flex:1;font-weight:500">شكل الأرقام</span>
+<sc-for list="{{ digits }}" as="g">
+<button aria-pressed="{{ g.on }}" onClick="{{ g.pick }}" style="min-width:76px;height:50px;border:0;background:none;color:inherit;opacity:{{ g.op }};text-decoration:{{ g.line }};text-decoration-thickness:3px;text-underline-offset:8px;font:400 26px var(--show);cursor:pointer">{{ g.name }}</button>
+</sc-for>
+<span style="flex:1 1 50%;min-width:0;font-size:14px;line-height:1.5;overflow-wrap:anywhere">{{ account }}</span>
+<button onClick="{{ signOut }}" style="height:48px;border:0;padding:0;background:none;color:var(--sky);font:700 15px var(--text);cursor:pointer">خروج من الحساب</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isView }}">
+<div style="position:absolute;inset:0;background:var(--ink);color:var(--white);display:flex;flex-direction:column">
+<div style="padding:calc(4px + var(--t)) 8px 0"><button onClick="{{ goDetail }}" style="height:48px;padding:0 12px;border:0;background:none;color:inherit;font:500 16px var(--text);cursor:pointer">رجوع إلى اليومية</button></div>
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center">
+<sc-if value="{{ v.isImg }}"><img src="{{ v.src }}" alt="{{ v.name }}" style="display:block;width:100%;max-height:{{ v.max }};object-fit:contain"></sc-if>
+<sc-if value="{{ v.isClip }}"><video data-key="{{ v.src }}" src="{{ v.src }}" poster="{{ v.poster }}" controls="{{ true }}" playsinline="{{ true }}" style="display:block;width:100%;max-height:{{ v.max }}"></video></sc-if>
+
+</div>
+<div style="padding:0 20px calc(20px + var(--b))">
+<div style="font:400 38px/1.3 var(--show)">{{ v.age }}</div>
+<div style="font-weight:700;font-size:17px">{{ d.title }}</div>
+<div style="display:flex;gap:10px;margin-top:12px">
+<sc-for list="{{ v.all }}" as="t"><button aria-label="{{ t.open }}" aria-pressed="{{ t.on }}" onClick="{{ t.view }}" style="flex:none;width:64px;height:64px;padding:0;border:0;background:var(--plum);opacity:{{ t.op }};overflow:hidden;border-radius:54% 46% 50% 50%/48% 56% 44% 52%;cursor:pointer"><sc-if value="{{ t.has }}"><img src="{{ t.src }}" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></sc-if></button></sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLogin }}">
+<div style="position:absolute;inset:0;padding:calc(16px + var(--t)) 20px 0">
+<h1 style="margin:0;font:400 118px/150px var(--show)">مضى</h1>
+<p style="margin:4px 0 22px;font-size:17px;line-height:1.75;max-width:340px">يومياتك تُحفظ في سحابتك وحدها، وتجدها على أي هاتف تدخل منه بحسابك. لا يبقى على هذا الهاتف إلا مسودة لم تُرفع بعد.</p>
+<button onClick="{{ signIn }}" style="position:relative;z-index:1;width:100%;height:56px;border:0;border-radius:28px;background:var(--ink);color:var(--white);font:700 17px var(--text);cursor:pointer">{{ signText }}</button>
+<p role="alert" style="position:relative;z-index:1;margin:12px 0 0;font-weight:500;line-height:1.6">{{ err }}</p>
+<svg aria-hidden="true" viewBox="0 0 390 330" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:{{ groundH }}"><sc-for list="{{ strata }}" as="b"><path transform="{{ b.at }}" d="{{ b.d }}" fill="{{ b.fill }}"></path></sc-for></svg>
+</div>
+</sc-if>
+
+<sc-if value="{{ isOffline }}">
+<div style="position:absolute;inset:0;background:var(--ink);color:var(--white);padding:calc(16px + var(--t)) 20px 0">
+<h1 style="margin:0;font:400 46px/62px var(--show)">الطبقات بعيدة الآن</h1>
+<p style="margin:6px 0 22px;font-size:17px;line-height:1.75;max-width:340px">لا يوجد اتصال بالإنترنت. يومياتك سليمة في السحابة وتظهر حين يعود. {{ waiting }}</p>
+<button onClick="{{ goOnline }}" style="position:relative;z-index:1;width:100%;height:56px;border:0;border-radius:28px;background:var(--sky);color:var(--ink);font:700 17px var(--text);cursor:pointer">أعد المحاولة</button>
+<button onClick="{{ goNewOff }}" style="position:relative;z-index:1;width:100%;height:56px;margin-top:10px;border:2px solid var(--sky);border-radius:28px;background:none;color:var(--sky);font:700 17px var(--text);cursor:pointer">اكتب مسودة الآن</button>
+<svg aria-hidden="true" viewBox="0 0 390 330" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:{{ groundH }}"><sc-for list="{{ strata }}" as="b"><path transform="{{ b.at }}" d="{{ b.line }}" fill="none" stroke="var(--sky)" stroke-width="2.5" stroke-dasharray="9 8"></path></sc-for></svg>
+</div>
+</sc-if>
+
+<sc-if value="{{ isLoading }}">
+<div style="position:absolute;inset:0;padding:calc(16px + var(--t)) 20px 0">
+<h1 style="margin:0;font:400 118px/150px var(--show)">مضى</h1>
+<p role="status" style="margin:4px 0 0;font-size:17px">تُجلب يومياتك من السحابة…</p>
+<svg aria-hidden="true" viewBox="0 0 390 330" preserveAspectRatio="none" style="position:absolute;left:0;bottom:0;width:100%;height:{{ groundH }}"><sc-for list="{{ strata }}" as="b"><path transform="{{ b.at }}" d="{{ b.d }}" fill="{{ b.fill }}"></path></sc-for></svg>
+</div>
+</sc-if>
+</div>
+</template>
+<div id="app"></div>
+<script src="preact.js"></script>
+<script src="view.js"></script>
+<script src="time.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

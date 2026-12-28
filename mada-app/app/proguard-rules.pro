@@ -1,0 +1,2 @@
+-keepclassmembers class io.github.quaitian.mada.MainActivity$Bridge { @android.webkit.JavascriptInterface <methods>; }
+-keepattributes JavascriptInterface
