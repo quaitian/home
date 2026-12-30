@@ -46,7 +46,7 @@ class App extends Screens {
     if (name === 'removeFail') { this.undone = S.gone; return set({ entries: [x.entry, ...(S.entries ?? []).filter((e) => e.id !== x.entry.id)], gone: null, note: x.msg }); }
     if (name === 'note') return set({ note: x.msg });
     if (name === 'back') { const v = this.vals;
-      if (v.isView) v.goDetail(); else if (v.isPick) v.donePick(); else if (v.isWrite) v.cancel(); else if (v.isDetail || v.isCount) v.goHome(); else if (S.searching) v.toggleSearch(); else native('leave'); }
+      if (v.isDetail && S.menu) this.setState({ menu: false }); else if (v.isView) v.goDetail(); else if (v.isPick) v.donePick(); else if (v.isWrite) v.cancel(); else if (v.isDetail || v.isCount) v.goHome(); else if (S.searching) v.toggleSearch(); else native('leave'); }
   }
   // عجلات التاريخ: نقرة، أو ضغط مطوّل، أو سحب
   wheelKeys(i, up, down) { (this.turns ??= {})[i] = { up, down }; return [() => { if (!this.spun) up(); }, () => { if (!this.spun) down(); }]; }
@@ -57,6 +57,10 @@ class App extends Screens {
     free: () => { this.spin = null; clearTimeout(this.hold); clearInterval(this.run); } }; }
   justify(text, W) { const k = W + '|' + text; if (this.book?.k !== k) this.book = { k, v: kashida(text, W) }; return this.book.v; }
   med(t, o) { const src = t.thumb ? '/m/' + t.thumb : t.uri ? '/lt?u=' + encodeURIComponent(t.uri) : t.k === 'img' && t.id ? '/m/' + t.id : ''; return { ...t, src, has: !!src, isVid: t.k === 'clip', open: (t.k === 'img' ? 'عرض الصورة: ' : 'تشغيل الفيديو: ') + t.name, ...o }; }
+  // المرفقات: واحدة بنسبتها الأصلية، واثنتان متجاورتان، وثلاث فأكثر: كبيرة وبجانبها اثنتان. room ما يبقى لها ليظهر أول النص تحتها
+  mosaic(list, W, room, view) { const n = list.length, one = n < 2, two = n === 2, cap = (k) => Math.round(Math.max(W * 0.5, Math.min(W * k, room))), tall = cap(two ? 0.62 : 0.72);
+    return { cols: one ? 'minmax(0,1fr)' : two ? 'repeat(2,minmax(0,1fr))' : 'minmax(0,2fr) minmax(0,1fr)', rowH: one ? 'auto' : two ? tall + 'px' : (tall - 4) / 2 + 'px', imgH: one ? 'auto' : '100%', imgMin: one ? Math.round(W * 0.5) + 'px' : '0', imgMax: one ? cap(1.1) + 'px' : 'none',
+      tiles: list.slice(0, 3).map((t, i) => { const more = i === 2 && n > 3 ? this.num(n - 3) + '+' : ''; return this.med(t, { rows: n > 2 && !i ? 'span 2' : 'auto', more, play: t.k === 'clip' && !more, view: view(i) }); }) }; }
   num(n) { const s = String(n); return this.state.digits === 'ar' ? s.replace(/\d/g, (x) => '٠١٢٣٤٥٦٧٨٩'[x]) : s; }
   span(at, units) {
     let left = at, out = [];
@@ -75,11 +79,11 @@ class App extends Screens {
   clock(a) { return `${this.num(a[3] % 12 || 12)}:${this.num(String(a[4]).padStart(2, '0'))} ${a[3] < 12 ? 'صباحاً' : 'مساءً'}`; }
   renderVals() {
     tickNow();
-    const S = this.state, set = (o) => this.setState(o), T = S.t, B = Math.max(S.b, 10);
+    const S = this.state, set = (o) => this.setState(o), T = S.t + 16, B = Math.max(S.b, 10); // 16: مسافة تحت شريط الإشعارات
     const all = (S.entries ?? []).slice().sort((a, b) => utc(b.at) - utc(a.at) || b.at[3] - a.at[3] || b.at[4] - a.at[4]);
     const lost = (S.screen === 'detail' || S.screen === 'view') && !all.some((x) => x.id === S.id), screen = lost ? 'home' : S.screen;
     const units = S.units;
-    const go = (s, o) => () => set({ screen: s, gone: null, note: null, ...o });
+    const go = (s, o) => () => set({ screen: s, gone: null, note: null, menu: false, ...o });
     const q = norm((S.q ?? '').trim()), shown = q ? all.filter((e) => norm(e.title + ' ' + e.body).includes(q)) : all;
     // المسودات: تُحفظ مع كل تغيير وتبقى حتى يكتمل الرفع
     const PW = innerWidth, PH = innerHeight, drafts = S.drafts;
@@ -96,12 +100,12 @@ class App extends Screens {
     let yrs = NOW[0] - e.at[0]; if (utc(addM(e.at, yrs * 12)) > utc(NOW)) yrs--;
     const years = (n) => n === 1 ? 'سنة' : n === 2 ? 'سنتين' : this.num(n) + ' ' + noun(n, 'y');
     const onDay = yrs > 0 && utc(addM(e.at, yrs * 12)) === utc(NOW), nx = addM(e.at, (yrs + 1) * 12);
-    const d = { title: e.title, key: e.id, lines: screen === 'detail' ? this.justify(e.body, PW - 40) : [], hasMedia: !!e.media?.length, media: (e.media ?? []).map((t, i) => this.med(t, { w: e.media.length > 1 ? '272px' : PW + 'px', view: go('view', { shot: i }) })), date: this.day(e.at) + '، ' + this.clock(e.at), bg: COL[e.c][0], fg: COL[e.c][1], parts: dp, wave: WAVES[at % 4], olderWave: WAVES[(at + 1) % 4],
+    const d = { title: e.title, key: e.id, lines: screen === 'detail' ? this.justify(e.body, PW - 40) : [], hasMedia: !!e.media?.length, ...this.mosaic(e.media ?? [], PW - 40, e.body ? PH - T - B - 540 : PH, (i) => go('view', { shot: i })), tint: COL[e.c][1] === 'var(--white)' ? 'rgba(255,255,255,.14)' : 'rgba(29,18,32,.12)', menu: !!S.menu, openMenu: () => set({ menu: true }), shutMenu: () => set({ menu: false }), date: this.day(e.at) + '، ' + this.clock(e.at), bg: COL[e.c][0], fg: COL[e.c][1], parts: dp, wave: WAVES[at % 4], olderWave: WAVES[(at + 1) % 4],
       numSize: one ? (len > 5 ? '84px' : e.media?.length ? '116px' : len > 3 ? '132px' : '172px') : dp.length === 2 ? (e.media?.length ? '66px' : '96px') : (e.media?.length ? '50px' : '74px'), numLh: '1.02', unitSize: one ? '46px' : '38px',
       mile: onDay ? `اليوم يُتمّ ${years(yrs)} بالضبط` : `يُتمّ ${years(yrs + 1)} يوم ${this.day(nx)}`,
       newer: nw ? nw.title : 'اليوم', newerAge: nw ? this.say(this.span(nw.at, units)) : '', newerBg: nw ? COL[nw.c][0] : 'var(--sky)', newerFg: nw ? COL[nw.c][1] : 'var(--ink)', goNewer: nw ? go('detail', { id: nw.id }) : go('home'),
       older: od ? od.title : 'لا شيء أقدم من هذا', olderAge: od ? this.say(this.span(od.at, units)) : '', olderBg: od ? COL[od.c][0] : 'var(--ink)', olderFg: od ? COL[od.c][1] : 'var(--white)', goOlder: od ? go('detail', { id: od.id }) : go('home'),
-      edit: go('write', { draft: drafts.find((x) => x.id === e.id) ?? { ...e, key: 'e' + e.id } }), del: () => { set({ screen: 'home', entries: all.filter((x) => x.id !== e.id), gone: { list: 'entries', item: e } }); native('remove', { entry: e }); } };
+      edit: go('write', { draft: drafts.find((x) => x.id === e.id) ?? { ...e, key: 'e' + e.id } }), del: () => { set({ screen: 'home', menu: false, entries: all.filter((x) => x.id !== e.id), gone: { list: 'entries', item: e } }); native('remove', { entry: e }); } };
     // الكتابة
     const w = S.draft ?? { ...BLANK, at: NOW.slice(), key: 'none' }, key = w.key, kept = drafts.some((x) => x.key === key), up = S.up;
     const ed = this.ed = (o) => { if (up !== null || !S.draft) return; const n = { ...w, key, ...o }, rest = drafts.filter((x) => x.key !== key); set({ draft: n, stop: null, drafts: n.title.trim() || n.body.trim() || n.media?.length ? [n, ...rest] : rest }); };
